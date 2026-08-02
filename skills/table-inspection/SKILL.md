@@ -1,5 +1,5 @@
 ---
-name: lakehouse-table-inspection
+name: table-inspection
 description: Methodologies to discover data lake assets, connect to Enterprise catalogs, and inspect Delta/Iceberg/Hudi tables.
 ---
 

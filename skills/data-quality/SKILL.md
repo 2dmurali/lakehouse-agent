@@ -1,5 +1,5 @@
 ---
-name: lakehouse-data-quality
+name: data-quality
 description: Profile data, detect schema evolution/drift, and implement enterprise-grade data quality checks (Soda/Great Expectations).
 ---
 

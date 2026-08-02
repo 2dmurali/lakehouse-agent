@@ -1,5 +1,5 @@
 ---
-name: lakehouse-governance
+name: governance
 description: Identify sensitive data, extract ETL lineage, and generate least-privilege IAM and RBAC policies for data lakes.
 ---
 

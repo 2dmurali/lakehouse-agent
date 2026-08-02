@@ -1,5 +1,5 @@
 ---
-name: lakehouse-iceberg-advanced
+name: iceberg-advanced
 description: Model, implement, and orchestrate the Write-Audit-Publish (WAP) pattern natively using Apache Iceberg branches.
 ---
 

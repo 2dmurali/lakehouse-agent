@@ -1,5 +1,5 @@
 ---
-name: lakehouse-performance
+name: performance-optimization
 description: Detect bottlenecks (small-files, poor partitioning) and suggest optimizations (Liquid Clustering, Bloom Filters) across Spark, Trino, and Databricks.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: lakehouse-finops
+name: finops
 description: Analyze, attribute, and reduce cloud costs associated with Lakehouse architecture (Storage, Compute, API operations).
 ---
 
