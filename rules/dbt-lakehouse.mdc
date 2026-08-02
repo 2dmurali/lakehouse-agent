@@ -1,0 +1,19 @@
+description: "dbt on Lakehouse Guidelines"
+globs: "*.sql, dbt_project.yml, *.yml"
+alwaysApply: true
+---
+# dbt & Lakehouse Agent Guidelines
+
+When writing or reviewing dbt models for Databricks, Athena, Snowflake, or Trino:
+
+1. **Incremental Models:** Favor `materialized='incremental'` with `incremental_strategy='merge'` for large fact tables.
+2. **Clustering & Z-Ordering:** Always include clustering/partitioning keys in the model configuration:
+   ```yaml
+   {{ config(
+       materialized='incremental',
+       unique_key='id',
+       liquid_cluster_by=['user_id', 'event_date']
+   ) }}
+   ```
+3. **Docs & Tests:** Enforce standard dbt tests (`unique`, `not_null`) for every Primary Key in the generated `schema.yml`.
+4. **Macros over Repetition:** If you see repeated complex logic (like timezone conversions or PII masking), suggest extracting it to a macro.

@@ -1,10 +1,10 @@
-# Skill: Data Quality & Schema Drift
+# Skill: Enterprise Lakehouse Data Quality & Schema Drift
 
 ## Description
-Enables the agent to profile data, detect schema evolution/drift over time, and evaluate basic data quality metrics like freshness, null rates, and uniqueness.
+Enables the agent to profile data, detect schema evolution/drift over time, and implement enterprise-grade data quality checks using frameworks like Soda Core or Great Expectations.
 
 ## Context
-Lakehouse architectures enforce schema on write. However, schemas evolve over time (columns added, types changed). Data quality issues like sudden drops in row counts, increased nulls, or delayed data arrivals (freshness) can silently break downstream analytics.
+Lakehouse architectures enforce schema on write. However, schemas evolve over time. Data quality issues like sudden drops in row counts, increased nulls, or delayed data arrivals can silently break downstream analytics.
 
 ## Instructions
 
@@ -17,32 +17,48 @@ Compare the schema of the earliest available snapshot/commit with the latest sna
 *For Delta Lake:* Use `.history()` to find schema changes or parse the transaction log.
 *For Iceberg:* Use the catalog to compare schemas across `table.history()`.
 
-### 2. Data Quality Checks (Using PySpark/SQL)
-If asked to profile data quality, generate and run (if environment permits) a targeted SQL or PySpark profiling query.
+### 2. Enterprise Data Quality Frameworks
+If asked to build data quality checks, prefer industry-standard frameworks over raw SQL where applicable.
 
-**Core Metrics to Calculate:**
-- **Freshness:** `MAX(timestamp_column)` compared to `CURRENT_TIMESTAMP`.
-- **Completeness (Nulls):** `COUNT(*)` vs `COUNT(column_name)`.
-- **Uniqueness (Duplicates):** `COUNT(DISTINCT pk_column)` vs `COUNT(pk_column)`.
-
-**Example Spark SQL Data Quality Query:**
-```sql
-SELECT 
-  COUNT(*) as total_rows,
-  MAX(updated_at) as latest_record,
-  SUM(CASE WHEN id IS NULL THEN 1 ELSE 0 END) as null_ids,
-  COUNT(DISTINCT id) as unique_ids
-FROM lakehouse_catalog.db.table_name;
+**Soda Core YAML Pattern:**
+Provide the user with a `.yml` definition for Soda:
+```yaml
+checks for catalog.database.table_name:
+  - row_count > 0
+  - freshness(updated_at) < 1h
+  - duplicate_count(transaction_id) = 0
+  - missing_count(user_id) = 0
+  - schema:
+      fail: when required column missing [id, user_id, updated_at]
 ```
 
-### 3. Anomaly Detection Suggestions
-If the agent detects anomalies in the metadata (e.g., a massive spike in `num_added_files` or a sudden drop to 0 in daily partitioned data):
-- Flag the anomaly to the user.
-- Suggest implementing constraints (e.g., Delta Lake `ADD CONSTRAINT`) to prevent bad writes.
+**Great Expectations Pattern:**
+```python
+import great_expectations as gx
 
-**Example Constraint Suggestion:**
+context = gx.get_context()
+validator = context.sources.pandas_default.read_parquet("s3://bucket/path")
+
+validator.expect_column_values_to_not_be_null("user_id")
+validator.expect_column_values_to_be_unique("transaction_id")
+validator.expect_table_row_count_to_be_between(min_value=1000)
+```
+
+### 3. Anomaly Detection (Statistical Bounds)
+If the user wants advanced quality checks, suggest statistical anomaly detection using moving averages or Z-scores in SQL.
+
+**Example Statistical Check:**
 ```sql
-ALTER TABLE my_table ADD CONSTRAINT valid_id CHECK (id IS NOT NULL AND id > 0);
+WITH daily_counts AS (
+  SELECT date_trunc('day', created_at) as dt, COUNT(*) as cnt
+  FROM my_table GROUP BY 1
+),
+stats AS (
+  SELECT AVG(cnt) as mean, STDDEV(cnt) as stddev FROM daily_counts
+)
+SELECT dt, cnt, (cnt - mean) / stddev as z_score
+FROM daily_counts, stats
+WHERE abs((cnt - mean) / stddev) > 3; -- Flags days > 3 standard deviations
 ```
 
 ## Output Format: Quality Profiling Report
@@ -56,13 +72,10 @@ ALTER TABLE my_table ADD CONSTRAINT valid_id CHECK (id IS NOT NULL AND id > 0);
   - `+` `user_segment` (STRING)
   - `~` `transaction_id` (INT -> BIGINT)
 
-#### ✅ Quality Metrics (Sampled)
-| Metric | Result | Status |
-|--------|--------|--------|
-| **Freshness** | 2 mins ago | 🟢 Healthy |
-| **Duplicates on PK** | 0.05% | 🟡 Warning |
-| **Null Rate (user_id)** | 0% | 🟢 Healthy |
-
-#### 🛡️ Recommendations
-- Add a `NOT NULL` constraint to `user_id` at the table level.
+#### ✅ Quality Metrics (Soda Profile)
+| Check | Threshold | Result | Status |
+|-------|-----------|--------|--------|
+| **Freshness** | `< 1h` | 2 mins ago | 🟢 Pass |
+| **Duplicates** | `= 0` | 5 records | 🔴 Fail |
+| **Null Rate** | `= 0%` | 0% | 🟢 Pass |
 ```

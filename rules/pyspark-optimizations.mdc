@@ -1,0 +1,13 @@
+description: "PySpark & Lakehouse Optimizations"
+globs: "*.py"
+alwaysApply: true
+---
+# PySpark & Lakehouse Agent Guidelines
+
+When writing or reviewing PySpark code intended for Lakehouse systems (Delta, Iceberg, Hudi):
+
+1. **Broadcast Joins:** Always check if a smaller dimension table can be broadcasted. Suggest `broadcast(df)` for tables < 100MB.
+2. **Shuffle Partitions:** Warn if `spark.sql.shuffle.partitions` is at the default `200`. Suggest adaptive query execution (AQE) `spark.conf.set("spark.sql.adaptive.enabled", "true")`.
+3. **Write Optimizations:** Never blindly use `.overwrite()`. Suggest `MERGE INTO` or `.write.mode("append")` combined with dynamic partition overwriting.
+4. **Data Skew:** Suggest salting techniques if standard grouping/joins are skewed, or rely on Databricks AQE skew handling.
+5. **Memory Management:** Discourage massive `.collect()` or `.toPandas()` calls that risk OOMs on the driver.

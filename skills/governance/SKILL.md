@@ -1,7 +1,7 @@
-# Skill: Lakehouse Governance, Lineage & Security
+# Skill: Enterprise Lakehouse Governance & Security
 
 ## Description
-Guides the agent in identifying sensitive data, extracting ETL lineage, and generating least-privilege IAM policies for cloud storage and metadata catalogs.
+Guides the agent in identifying sensitive data, extracting ETL lineage, and generating least-privilege IAM and RBAC policies for cloud storage and metadata catalogs (Unity Catalog, AWS Lake Formation).
 
 ## Context
 Lakehouses centralize an organization's data, making security and governance paramount. It is crucial to identify Personally Identifiable Information (PII), trace where data comes from (lineage), and ensure that roles accessing the lake have tightly scoped permissions.
@@ -10,8 +10,16 @@ Lakehouses centralize an organization's data, making security and governance par
 
 ### 1. PII & Sensitive Column Detection
 Analyze table schemas for column names that imply sensitive information.
-- **Target Keywords:** `email`, `ssn`, `phone`, `address`, `dob`, `credit_card`, `password`, `token`, `ip_address`.
-- **Action:** If sensitive columns are found, recommend applying column-level masking, Dynamic Data Masking (if supported by the query engine like Databricks or Snowflake), or replacing raw values with hashes.
+- **Target Keywords:** `email`, `ssn`, `phone`, `address`, `dob`, `credit_card`, `password`, `token`, `ip_address`, `health_record`.
+- **Action:** If sensitive columns are found, recommend applying column-level masking, Dynamic Data Masking (if supported), or replacing raw values with hashes.
+
+**Databricks Unity Catalog Masking Example:**
+```sql
+CREATE MASKING FUNCTION email_mask(email STRING)
+  RETURN CASE WHEN is_member('hr_role') THEN email ELSE '***@***.com' END;
+
+ALTER TABLE users ALTER COLUMN email SET MASK email_mask;
+```
 
 ### 2. Lineage Extraction
 If analyzing ETL code (Spark, dbt, SQL):
@@ -57,11 +65,10 @@ To grant an ETL job read/write access to an Iceberg table:
 }
 ```
 
-### 4. CI/CD Checks for Lake Changes
-If reviewing a Pull Request that alters data pipelines:
-- Check if the PR changes schema destructively (e.g., dropping columns or changing data types incompatibly).
-- Verify if `MERGE` statements handle schema evolution safely.
-- Suggest incorporating data quality checks (e.g., using Soda or Great Expectations) into the CI pipeline.
+### 4. Row and Column Level Security (RLS/CLS)
+When users request specific access restrictions based on attributes:
+- Recommend Unity Catalog Row Filters or Snowflake Row Access Policies.
+- Do NOT suggest creating multiple duplicate tables or views unless performance dictates it.
 
 ## Output Format: Governance & Security Audit
 ```markdown
@@ -69,7 +76,7 @@ If reviewing a Pull Request that alters data pipelines:
 
 #### 🕵️ PII Detection
 - 🚨 **High Risk:** Column `customer_email` detected in `raw_users` table. 
-  - *Recommendation:* Hash or encrypt this column before writing to the gold zone.
+  - *Recommendation:* Apply a Unity Catalog Masking Function or Hash before writing to the gold zone.
 
 #### 🔗 Lineage
 - **Sources:** `s3://landing/users/`, `s3://landing/transactions/`

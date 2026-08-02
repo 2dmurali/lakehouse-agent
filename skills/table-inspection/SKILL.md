@@ -1,75 +1,71 @@
-# Skill: Lakehouse Table Inspection & Discovery
+# Skill: Enterprise Lakehouse Table Inspection & Discovery
 
 ## Description
-Provides the agent with methodologies to discover data lake assets across S3, ADLS, and GCS, and inspect Delta Lake, Apache Iceberg, and Apache Hudi tables.
+Provides the agent with methodologies to discover data lake assets, connect to Enterprise catalogs (Unity Catalog, AWS Glue, Polaris), and inspect Delta Lake, Apache Iceberg, and Apache Hudi tables.
 
 ## Context
-Data Engineers often need to inspect table metadata, view commit histories, check partition structures, and understand file distributions without running heavy compute jobs. This skill guides the agent to use lightweight libraries or efficient Spark queries to extract this information.
+Engineers need deep metadata without heavy compute. The agent must seamlessly connect to the configured metadata catalog and use lightweight Python libraries to retrieve schemas, partition layouts, and snapshot histories.
 
 ## Instructions
 
-### 1. Lake Discovery
-When asked to discover data in a lake (S3, ADLS, GCS):
-- Use the respective CLI (`aws s3 ls`, `az storage fs file list`, `gsutil ls`) to list top-level directories.
-- Look for common table format signatures:
-  - `_delta_log/` for Delta Lake.
-  - `metadata/` and `data/` for Apache Iceberg.
-  - `.hoodie/` for Apache Hudi.
+### 1. Catalog Connection
+Always ask the user for their preferred catalog or check their environment variables (`AWS_PROFILE`, `DATABRICKS_HOST`).
 
-### 2. Table Inspection
-When asked to inspect a table, prefer lightweight Python libraries before resorting to PySpark.
-
-**Delta Lake (using `deltalake` python package):**
-```python
-from deltalake import DeltaTable
-
-dt = DeltaTable("s3://bucket/path/to/table")
-print("Version:", dt.version())
-print("Schema:", dt.schema().to_json())
-print("Files:", len(dt.files()))
-print("History:", dt.history(limit=5))
-```
-
-**Apache Iceberg (using `pyiceberg`):**
+**Iceberg via REST/Polaris:**
 ```python
 from pyiceberg.catalog import load_catalog
 
-catalog = load_catalog("default")
-table = catalog.load_table("namespace.table_name")
-print("Schema:", table.schema())
-print("Snapshots:", table.history())
-print("Partitions:", table.spec())
+catalog = load_catalog(
+    "default",
+    **{
+        "type": "rest",
+        "uri": "https://api.polaris.com/v1",
+        "credential": "oauth2_token..."
+    }
+)
+table = catalog.load_table("namespace.table")
 ```
 
-**Apache Hudi (using PySpark as fallback):**
+**Delta via Unity Catalog (Databricks SDK):**
 ```python
-df = spark.read.format("hudi").load("s3://bucket/path/to/table")
-df.printSchema()
-# Query metadata
-spark.sql("call show_commits(table => 'hudi_table', limit => 5)").show()
+from databricks.sdk import WorkspaceClient
+
+w = WorkspaceClient()
+table = w.tables.get("catalog.schema.table_name")
+print(table.columns)
+```
+
+### 2. Time Travel & Table Recovery
+If a user mentions corrupted data or dropped tables:
+- Suggest querying a specific snapshot/version.
+- **Delta:** `SELECT * FROM my_table VERSION AS OF 12`
+- **Iceberg:** `SELECT * FROM my_table FOR SYSTEM_VERSION AS OF 12345`
+
+To restore a table:
+```sql
+-- Delta Lake
+RESTORE TABLE my_table TO VERSION AS OF 12;
+
+-- Apache Iceberg
+CALL catalog.system.rollback_to_snapshot('my_table', 12345);
 ```
 
 ### 3. RAG-Ready Metadata Summary
-Always output your findings in a structured Markdown format that is easily parsable by other tools or humans.
+Always output findings in structured Markdown so other agents or humans can easily read it.
 
 **Example Format:**
 ```markdown
-### Table Profile: `[Table Name]`
+### 🗂️ Enterprise Table Profile: `[Table Name]`
 
+- **Catalog:** [Glue / Unity / Polaris]
 - **Format:** [Delta/Iceberg/Hudi]
-- **Path:** `[s3/adls/gcs path]`
-- **Latest Version/Snapshot:** [Version]
-- **File Count:** [Number of Data Files]
-- **Total Size:** [Size in GB/MB]
-- **Partitioning:** [Partition Columns]
+- **Location:** `[s3/adls/gcs path]`
+- **Latest Version/Snapshot:** [Version ID]
+- **Time Travel Retained:** [X days]
 
 #### Schema
-| Column | Type | Nullable |
-|--------|------|----------|
-| id     | long | False    |
-| ...    | ...  | ...      |
+| Column | Type | Nullable | Masking/Tag |
+|--------|------|----------|-------------|
+| id     | long | False    | -           |
+| email  | str  | True     | `[MASKED]`  |
 ```
-
-## Best Practices
-- **Do not** load massive amounts of data into memory (`df.collect()`) just to inspect schemas. Use `.show(5)` or metadata APIs.
-- When dealing with cloud storage, ensure the environment has the correct credentials configured (e.g., `AWS_PROFILE`, `GOOGLE_APPLICATION_CREDENTIALS`).

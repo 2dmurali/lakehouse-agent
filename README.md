@@ -1,44 +1,77 @@
-# Lakehouse Agent Toolkit
+# 🌊 Lakehouse Agent Toolkit (Enterprise Edition)
 
+[![CI/CD](https://github.com/lakehouse-agent/lakehouse-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/lakehouse-agent/lakehouse-agent/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
+[![MCP Ready](https://img.shields.io/badge/MCP-Ready-success)](https://modelcontextprotocol.io/)
 
-Help AI coding agents understand, optimize, and manage modern data lakehouses (Delta Lake, Apache Iceberg, Apache Hudi).
+A professional-grade toolkit for AI coding agents to manage, optimize, and secure massive data lakehouses (Delta Lake, Apache Iceberg, Apache Hudi) across AWS, Azure, and GCP. 
 
-The Lakehouse Agent Toolkit provides AI coding agents with the skills, patterns, and templates needed to manage large-scale data infrastructure across AWS, Azure, and GCP. It empowers agents to inspect table formats, detect data quality issues, suggest optimizations, and enforce governance.
+No shortcuts. No black boxes. Just production-ready patterns, deep performance diagnostics, and an integrated Model Context Protocol (MCP) server.
 
-## Key Capabilities
+---
 
-- 🔍 **Discovery & Inspection:** S3/ADLS/GCS lake discovery and Delta/Iceberg/Hudi table inspection.
-- 🚀 **Performance Optimization:** Small-file detection, compaction suggestions, partition health analysis, and query optimization hints.
-- 🛡️ **Data Quality & Governance:** Schema profiling, drift detection, PII/sensitive-column detection, and lineage extraction from Spark/SQL/dbt.
-- 📊 **Metadata & Reporting:** RAG-ready metadata summaries and example reports in Markdown/JSON.
-- 🔒 **Security & CI/CD:** CI/CD checks for lake changes, security scanning, and least-privilege IAM guidance.
+## 🏗️ Architecture & Components
 
-## Quick Start
+The toolkit is divided into three core pillars:
 
-### Cursor
-Add this repository as a team marketplace or copy the `.cursor/rules` into your project. 
-To install specific skills locally for your agent:
+1. **The Lakehouse MCP Server (`/mcp-server`)**
+   A standalone Python FastAPI/FastMCP server that grants agents direct, sandboxed access to read table metadata, query REST catalogs, and execute maintenance commands without requiring heavy Spark clusters.
+2. **Enterprise Agent Skills (`/skills`)**
+   Curated markdown instructions injected into the agent's context window. They provide the "how-to" for complex workflows like Z-Ordering, Unity Catalog governance, and Soda Core data quality.
+3. **Domain Guardrails (`/rules`)**
+   Contextual `.mdc` rules that trigger automatically when agents edit `*.py` (PySpark) or `*.sql` (dbt) files, enforcing cost-awareness and optimization best practices.
+
+---
+
+## 🚀 Quick Start
+
+### 1. Configure the MCP Server
+
+Provide your agent direct access to Lakehouse metadata (Delta/Iceberg) by adding the MCP server to your Claude Desktop, Cursor, or Kiro config:
+
+```json
+{
+  "mcpServers": {
+    "lakehouse-mcp": {
+      "command": "uvx",
+      "args": ["lakehouse-mcp-server", "--catalog", "glue"]
+    }
+  }
+}
+```
+*(See [mcp-server/README.md](mcp-server/README.md) for detailed deployment options).*
+
+### 2. Install Skills (Cursor / Kiro)
+
+Install the entire skill suite to your local `.cursor/rules` or `.kiro/skills` directory:
 
 ```bash
 npx skills add lakehouse-agent/skills
 ```
 
-## Available Skills
+---
 
-Agent skills are curated packages of instructions and reference materials that help agents complete specific data engineering tasks.
+## 🧠 Available Enterprise Skills
 
-| Skill | Description |
-|-------|-------------|
-| [Table Inspection](skills/table-inspection/) | Read, inspect, and extract metadata from Delta, Iceberg, and Hudi tables. |
-| [Performance Optimization](skills/performance-optimization/) | Identify small files, suggest compaction, analyze partition health, and reduce costs. |
-| [Data Quality](skills/data-quality/) | Detect schema drift, nulls, duplicates, and assess data freshness. |
-| [Governance](skills/governance/) | Extract lineage, detect PII, and generate least-privilege IAM policies. |
+| Domain | Skill | Description |
+|--------|-------|-------------|
+| 🔍 **Discovery** | [Table Inspection](skills/table-inspection/) | Time-travel, metadata extraction via `pyiceberg`/`deltalake`, catalog synchronization. |
+| ⚡ **Performance**| [Performance Opt.](skills/performance-optimization/) | Liquid clustering, Z-Ordering, Bloom filters, small-file detection, query hints. |
+| 🛡️ **Quality** | [Data Quality](skills/data-quality/) | Soda Core & Great Expectations templates, schema drift detection, anomaly alerting. |
+| 🔒 **Security** | [Governance](skills/governance/) | PII masking, Unity Catalog / AWS Lake Formation tags, column-level security. |
+| 💰 **FinOps** | [Cost Management](skills/finops/) | Storage lifecycle policies, unreferenced file cleanup, idle compute detection. |
 
-## Examples & Templates
+---
 
-Browse the [`examples/`](examples/) directory for example agent prompt templates and markdown/JSON report structures.
+## 🛠️ CLI Tooling (Coming Soon)
 
-## License
+A dedicated Python CLI `lakehouse-cli` for humans and agents to run standalone health checks across hundreds of tables asynchronously.
 
-This project is licensed under the Apache-2.0 License. See [LICENSE](LICENSE) for details.
+## 🤝 Contributing
+
+We welcome PRs for new catalog integrations (Polaris, Tabular, Databricks Unity), new performance patterns, and additional MCP tools. See `CONTRIBUTING.md` for guidelines.
+
+## 📄 License
+
+Apache 2.0. Built for the modern data stack.
