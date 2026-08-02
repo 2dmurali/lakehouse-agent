@@ -17,12 +17,12 @@ The core of this repository is the `/skills` directory. When imported, these giv
 
 | Domain | Skill | Description |
 |--------|-------|-------------|
-| 🔍 **Discovery** | [Table Inspection](skills/table-inspection/) | Time-travel, metadata extraction via `pyiceberg`/`deltalake`, catalog synchronization. |
-| ⚡ **Performance**| [Performance Opt.](skills/performance-optimization/) | Liquid clustering, Z-Ordering, Bloom filters, small-file detection, query hints. |
-| 🛡️ **Quality** | [Data Quality](skills/data-quality/) | Soda Core & Great Expectations templates, schema drift detection, anomaly alerting. |
-| 🔒 **Security** | [Governance](skills/governance/) | PII masking, Unity Catalog / AWS Lake Formation tags, column-level security. |
-| 💰 **FinOps** | [Cost Management](skills/finops/) | Storage lifecycle policies, unreferenced file cleanup, idle compute detection. |
-| 🧊 **Iceberg** | [Iceberg Advanced](skills/iceberg-advanced/) | Advanced Write-Audit-Publish (WAP) patterns, branch management, and hidden partitioning. |
+| 🔍 **Discovery** | [table-inspection](skills/table-inspection/) | Time-travel, metadata extraction via `pyiceberg`/`deltalake`, catalog synchronization. |
+| ⚡ **Performance**| [performance-optimization](skills/performance-optimization/) | Liquid clustering, Z-Ordering, Bloom filters, small-file detection, query hints. |
+| 🛡️ **Quality** | [data-quality](skills/data-quality/) | Soda Core & Great Expectations templates, schema drift detection, anomaly alerting. |
+| 🔒 **Security** | [governance](skills/governance/) | PII masking, Unity Catalog / AWS Lake Formation tags, column-level security. |
+| 💰 **FinOps** | [finops](skills/finops/) | Storage lifecycle policies, unreferenced file cleanup, idle compute detection. |
+| 🧊 **Iceberg** | [iceberg-advanced](skills/iceberg-advanced/) | Advanced Write-Audit-Publish (WAP) patterns, branch management, and hidden partitioning. |
 
 ---
 
