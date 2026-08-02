@@ -1,0 +1,12 @@
+description: "Lakehouse Agent Guidelines"
+globs: "*.sql, *.py, *.yml, *.yaml, dbt_project.yml, *.md"
+alwaysApply: true
+---
+# Lakehouse Agent Global Rules
+
+When working on data engineering, lakehouse, or analytics workflows, follow these rules:
+
+1. **Use Targeted Skills:** Before answering, check the `skills/` directory for methodologies on Table Inspection, Performance Optimization, Data Quality, and Governance.
+2. **Prefer Lightweight Tools:** Use python libraries like `deltalake`, `pyiceberg`, or cloud CLIs to inspect lakehouse metadata instead of spinning up heavy compute unless required.
+3. **Format Consistently:** Output reports (Performance, Governance, Data Quality) using the standard Markdown structures defined in the skills directory.
+4. **Security First:** Always flag PII and suggest least-privilege IAM policies. Avoid wildcard bucket access.
