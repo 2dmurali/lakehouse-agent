@@ -1,3 +1,8 @@
+---
+name: lakehouse-finops
+description: Analyze, attribute, and reduce cloud costs associated with Lakehouse architecture (Storage, Compute, API operations).
+---
+
 # Skill: Enterprise Lakehouse FinOps & Cost Management
 
 ## Description

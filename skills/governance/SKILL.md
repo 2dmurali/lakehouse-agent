@@ -1,3 +1,8 @@
+---
+name: lakehouse-governance
+description: Identify sensitive data, extract ETL lineage, and generate least-privilege IAM and RBAC policies for data lakes.
+---
+
 # Skill: Enterprise Lakehouse Governance & Security
 
 ## Description

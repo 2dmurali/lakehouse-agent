@@ -1,3 +1,8 @@
+---
+name: lakehouse-table-inspection
+description: Methodologies to discover data lake assets, connect to Enterprise catalogs, and inspect Delta/Iceberg/Hudi tables.
+---
+
 # Skill: Enterprise Lakehouse Table Inspection & Discovery
 
 ## Description

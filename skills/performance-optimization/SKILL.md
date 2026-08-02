@@ -1,3 +1,8 @@
+---
+name: lakehouse-performance
+description: Detect bottlenecks (small-files, poor partitioning) and suggest optimizations (Liquid Clustering, Bloom Filters) across Spark, Trino, and Databricks.
+---
+
 # Skill: Enterprise Lakehouse Performance Optimization
 
 ## Description
